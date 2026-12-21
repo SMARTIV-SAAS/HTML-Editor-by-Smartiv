@@ -410,7 +410,7 @@
      than the player renders and the Size box under-reported it (13 vs the TV's
      ~20). Headings already paired with .sv-tv; only the base was missing. */
   font-size: 1.5rem;
-  line-height: 1.1;
+  line-height: 1.35;
 }
 
 .sv-source {

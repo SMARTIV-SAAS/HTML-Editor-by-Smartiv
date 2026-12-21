@@ -14,7 +14,7 @@
   font-family: var(--sv-font, Roboto, system-ui, sans-serif);
   /* TV panels are viewed from ~3m; 1.5rem is the practical floor at 1080p. */
   font-size: 1.5rem;
-  line-height: 1.1;
+  line-height: 1.35;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   /* WebView autosizes text on wide viewports; that would break the rem scale. */

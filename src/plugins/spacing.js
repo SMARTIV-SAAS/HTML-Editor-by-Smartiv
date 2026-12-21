@@ -30,6 +30,7 @@ export function spacingPlugin(editor) {
     { value: '0.5', text: '0.5' },
     { value: '0.75', text: '0.75' },
     { value: '1', text: '1.0' },
+    { value: '1.1', text: '1.1' },
     { value: '1.15', text: '1.15' },
     { value: '1.35', text: '1.35' },
     { value: '1.6', text: '1.6' },
@@ -58,8 +59,27 @@ export function spacingPlugin(editor) {
     value: () => {
       const block = nearestBlock(editor);
       if (!block) return '';
-      const current = spacingTarget(block).style.lineHeight || '';
-      return options.some((o) => o.value === current) ? current : '';
+      const target = spacingTarget(block);
+      // An explicit inline value that matches an option wins.
+      const inline = target.style.lineHeight || '';
+      if (inline && options.some((o) => o.value === inline)) return inline;
+      // Otherwise report the line-height actually in use (the inherited default,
+      // e.g. 1.35 on body text) so the control shows that number rather than its
+      // "Line spacing" placeholder. getComputedStyle reports px, so divide by the
+      // font size to recover the unitless ratio and snap it to the nearest option.
+      const cs = getComputedStyle(target);
+      const lh = parseFloat(cs.lineHeight);
+      const fs = parseFloat(cs.fontSize);
+      if (!isFinite(lh) || !isFinite(fs) || !fs) return '';
+      const ratio = lh / fs;
+      let best = '';
+      let bestDiff = 0.051;
+      for (const o of options) {
+        if (!o.value) continue;
+        const diff = Math.abs(parseFloat(o.value) - ratio);
+        if (diff < bestDiff) { bestDiff = diff; best = o.value; }
+      }
+      return best;
     }
   });
 }
