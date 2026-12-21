@@ -18,8 +18,14 @@ const groups = computed(() =>
 </script>
 
 <template>
+  <!-- Items are flattened into one wrapping flex row rather than kept in atomic
+       group boxes: a whole group used to wrap to a new line even when only part
+       of it didn't fit, stranding a few buttons on a sparse bottom row while the
+       row above still had space. Flat items pack every row fully; a thin divider
+       between groups keeps the visual grouping. -->
   <div class="sv-toolbar" role="toolbar">
-    <div v-for="(group, gi) in groups" :key="gi" class="sv-toolbar__group">
+    <template v-for="(group, gi) in groups" :key="gi">
+      <div v-if="gi > 0" class="sv-toolbar__sep" aria-hidden="true" />
       <ToolbarItem
         v-for="item in group"
         :key="item.name"
@@ -27,6 +33,6 @@ const groups = computed(() =>
         :editor="editor"
         :tick="tick"
       />
-    </div>
+    </template>
   </div>
 </template>

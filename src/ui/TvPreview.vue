@@ -12,9 +12,12 @@ const box = ref(null);
 const scale = ref(1);
 let observer;
 
-// The stage is always authored at 1920x1080 and scaled down to fit, so the
-// operator judges proportions exactly as the panel will render them.
-const doc = computed(() => buildDocument(props.html, props.tv));
+// The stage is authored at 1920x1080 and scaled down to fit. Force the TV root
+// font-size (13px) that the player resolves on its narrow panel viewport: the
+// editing surface renders at the host's 16px root, so without this the preview
+// would be ~23% larger than the panel and the line spacing would read looser
+// than it actually is on the TV. rem-based sizes then match the panel exactly.
+const doc = computed(() => buildDocument(props.html, { ...props.tv, rootFontSize: '13px' }));
 
 function fit() {
   if (!box.value) return;

@@ -45,6 +45,12 @@ export class Editor {
       addColor: (name, spec) => {
         this.ui.buttons.set(name, { name, type: 'color', ...spec });
       },
+      // An icon button that shows the active option and opens a small popup to
+      // pick another — condenses a cluster of mutually-exclusive buttons (e.g.
+      // alignment) into one slot. Each option carries its own `command`.
+      addMenu: (name, spec) => {
+        this.ui.buttons.set(name, { name, type: 'menu', ...spec });
+      },
       addSeparator: (name) => {
         this.ui.buttons.set(name, { name, type: 'separator' });
       }

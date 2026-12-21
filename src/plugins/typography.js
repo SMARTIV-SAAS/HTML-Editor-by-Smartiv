@@ -45,7 +45,7 @@ export function typographyPlugin(editor) {
   editor.addCommand('backColor', (value) => applyInlineStyle(editor, 'backgroundColor', value));
 
   editor.ui.addSelect('fontSize', {
-    label: 'Size (TV px)', width: 96, editable: true, options: sizes, command: 'fontSize',
+    label: 'Size (TV px)', width: 64, editable: true, options: sizes, command: 'fontSize',
     value: () => currentSizePx(editor)
   });
   editor.ui.addSelect('fontFamily', {

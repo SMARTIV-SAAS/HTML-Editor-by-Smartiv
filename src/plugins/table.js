@@ -58,17 +58,19 @@ export function tablePlugin(editor) {
   });
 
   editor.ui.addButton('table', { icon: '▦', label: 'Insert table', command: 'insertTable' });
+  // Row/column ops do nothing outside a table, so they hide until the caret is in
+  // one instead of sitting greyed — same treatment as the field-list selects.
   editor.ui.addButton('tableAddRow', {
-    icon: '＋▤', label: 'Add row', command: 'tableAddRow', enabled: () => !!context(editor)
+    icon: '＋▤', label: 'Add row', command: 'tableAddRow', enabled: () => !!context(editor), hideWhenDisabled: true
   });
   editor.ui.addButton('tableAddColumn', {
-    icon: '＋▥', label: 'Add column', command: 'tableAddColumn', enabled: () => !!context(editor)
+    icon: '＋▥', label: 'Add column', command: 'tableAddColumn', enabled: () => !!context(editor), hideWhenDisabled: true
   });
   editor.ui.addButton('tableDeleteRow', {
-    icon: '－▤', label: 'Delete row', command: 'tableDeleteRow', enabled: () => !!context(editor)
+    icon: '－▤', label: 'Delete row', command: 'tableDeleteRow', enabled: () => !!context(editor), hideWhenDisabled: true
   });
   editor.ui.addButton('tableDeleteColumn', {
-    icon: '－▥', label: 'Delete column', command: 'tableDeleteColumn', enabled: () => !!context(editor)
+    icon: '－▥', label: 'Delete column', command: 'tableDeleteColumn', enabled: () => !!context(editor), hideWhenDisabled: true
   });
 }
 tablePlugin.pluginName = 'table';

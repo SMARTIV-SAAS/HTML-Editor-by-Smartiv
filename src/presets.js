@@ -33,12 +33,14 @@ export const defaultToolbar = [
   ['blockFormat', 'fontFamily', 'fontSize'],
   ['bold', 'italic', 'underline', 'strikethrough', 'removeFormat'],
   ['foreColor', 'backColor'],
-  ['alignLeft', 'alignCenter', 'alignRight', 'alignJustify', 'lineSpacing'],
+  ['align', 'lineSpacing'],
   ['bulletList', 'numberList', 'outdent', 'indent'],
-  ['fieldList', 'fieldListColon', 'fieldListLabelWidth'],
-  ['panels', 'panelColumns', 'table', 'tableAddRow', 'tableAddColumn', 'tableDeleteRow', 'tableDeleteColumn'],
+  ['fieldList', 'panels', 'panelColumns', 'table', 'tableAddRow', 'tableAddColumn', 'tableDeleteRow', 'tableDeleteColumn'],
   ['link', 'unlink', 'hr'],
-  ['darkMode', 'source', 'exportTv']
+  // Context-only selects live at the very end: they stay hidden until the caret
+  // enters a field list, so appearing/disappearing changes only the trailing
+  // edge and never reflows the controls ahead of them.
+  ['darkMode', 'source', 'exportTv', 'fieldListColon', 'fieldListLabelWidth']
 ];
 
 /** Cut-down bar for CMS forms that only need the signage essentials. */
@@ -47,8 +49,7 @@ export const compactToolbar = [
   ['blockFormat', 'fontSize'],
   ['bold', 'italic', 'underline'],
   ['foreColor'],
-  ['alignLeft', 'alignCenter', 'alignRight'],
-  ['fieldList', 'fieldListColon'],
-  ['panels', 'panelColumns'],
-  ['darkMode']
+  ['align'],
+  ['fieldList', 'panels', 'panelColumns'],
+  ['darkMode', 'fieldListColon']
 ];

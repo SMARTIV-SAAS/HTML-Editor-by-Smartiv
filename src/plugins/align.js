@@ -27,5 +27,14 @@ export function alignPlugin(editor) {
       active: () => editor.queryState(a.state)
     });
   }
+
+  // Condensed control: one icon button showing the active alignment, with a small
+  // popup to switch. The four single-purpose buttons above stay registered so a
+  // host can still lay them out flat if it prefers.
+  editor.ui.addMenu('align', {
+    label: 'Alignment',
+    options: aligns.map((a) => ({ value: a.value, name: a.name, icon: a.icon, label: a.label, command: a.name })),
+    value: () => (aligns.find((a) => editor.queryState(a.state))?.value) ?? 'left'
+  });
 }
 alignPlugin.pluginName = 'align';

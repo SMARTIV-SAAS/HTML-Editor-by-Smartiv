@@ -80,6 +80,16 @@ function run(value) {
   props.editor.execCommand(props.item.command, value);
 }
 
+// Icon menu (e.g. alignment): the option whose value is currently active drives
+// the trigger icon; picking one runs that option's own command.
+const menuActive = computed(() =>
+  (props.tick, options.value.find((o) => o.value === currentValue.value) ?? options.value[0])
+);
+function chooseMenu(opt) {
+  open.value = false;
+  props.editor.execCommand(opt.command);
+}
+
 function pick(color) {
   open.value = false;
   run(color);
@@ -92,7 +102,7 @@ function clear() {
 }
 
 function onClickOutside(e) {
-  if (!e.target.closest?.('.sv-color, .sv-fontpick, .sv-combo')) open.value = false;
+  if (!e.target.closest?.('.sv-color, .sv-fontpick, .sv-combo, .sv-iconmenu')) open.value = false;
 }
 document.addEventListener('click', onClickOutside);
 onBeforeUnmount(() => document.removeEventListener('click', onClickOutside));
@@ -269,8 +279,50 @@ onBeforeUnmount(() => document.removeEventListener('click', onClickOutside));
     </div>
   </div>
 
+  <div
+    v-else-if="item.type === 'menu' && !hidden"
+    class="sv-iconmenu"
+    :class="{ 'is-open': open, 'is-disabled': !isEnabled }"
+  >
+    <button
+      type="button"
+      class="sv-btn sv-iconmenu__btn"
+      :title="item.label"
+      :aria-label="item.label"
+      :aria-expanded="open"
+      :disabled="!isEnabled"
+      @mousedown.prevent
+      @click.stop="open = !open"
+    >
+      <span class="sv-btn__ico" v-if="hasIcon(menuActive?.name)" v-html="iconSvg(menuActive?.name)" />
+      <span class="sv-btn__ico sv-btn__ico--glyph" v-else>{{ menuActive?.icon }}</span>
+      <svg class="sv-select__caret" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+        <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+    <div v-if="open" class="sv-iconmenu__panel" role="listbox">
+      <button
+        v-for="opt in options"
+        :key="opt.value"
+        type="button"
+        role="option"
+        class="sv-btn sv-iconmenu__opt"
+        :class="{ 'sv-btn--active': opt.value === currentValue }"
+        :title="opt.label"
+        :aria-label="opt.label"
+        :aria-selected="opt.value === currentValue"
+        @mousedown.prevent
+        @click="chooseMenu(opt)"
+      >
+        <span class="sv-btn__ico" v-if="hasIcon(opt.name)" v-html="iconSvg(opt.name)" />
+        <span class="sv-btn__ico sv-btn__ico--glyph" v-else>{{ opt.icon }}</span>
+      </button>
+    </div>
+  </div>
+
   <button
-    v-else
+    v-else-if="!hidden"
     type="button"
     class="sv-btn"
     :class="{ 'sv-btn--active': isActive }"

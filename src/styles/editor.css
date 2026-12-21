@@ -46,7 +46,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
+  gap: 4px 4px;
   padding: 8px 10px;
   border-bottom: 1px solid var(--sv-ui-border);
   background:
@@ -286,6 +286,29 @@
 .sv-combo__opt:hover { background: var(--sv-ui-hover, color-mix(in srgb, var(--sv-ui-accent) 12%, transparent)); }
 .sv-combo__opt.is-current { background: color-mix(in srgb, var(--sv-ui-accent) 16%, transparent); font-weight: 600; }
 
+/* ------------------------------------------- icon menu (condensed alignment) */
+.sv-iconmenu { position: relative; display: inline-flex; }
+.sv-iconmenu.is-disabled { opacity: .45; pointer-events: none; }
+.sv-iconmenu__btn { gap: 1px; padding-right: 4px; }
+.sv-iconmenu__btn .sv-select__caret { color: var(--sv-ui-muted); margin-left: -1px; }
+.sv-iconmenu__panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--sv-ui-border);
+  border-radius: var(--sv-ui-radius);
+  background: var(--sv-ui-bg);
+  box-shadow: 0 12px 32px -8px rgba(20, 30, 48, .35);
+}
+.sv-iconmenu__opt.sv-btn--active {
+  background: color-mix(in srgb, var(--sv-ui-accent) 16%, transparent);
+  color: var(--sv-ui-accent);
+}
+
 /* ---------------------------------------------------------------- color popup */
 .sv-color { position: relative; }
 .sv-btn--color { flex-direction: column; gap: 2px; padding-top: 3px; }
@@ -387,7 +410,7 @@
      than the player renders and the Size box under-reported it (13 vs the TV's
      ~20). Headings already paired with .sv-tv; only the base was missing. */
   font-size: 1.5rem;
-  line-height: 1.35;
+  line-height: 1.1;
 }
 
 .sv-source {
