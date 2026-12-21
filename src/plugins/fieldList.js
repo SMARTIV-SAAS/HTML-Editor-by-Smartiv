@@ -85,6 +85,9 @@ export function fieldListPlugin(editor) {
     width: 150,
     command: 'fieldListColon',
     enabled: () => !!activeList(editor),
+    // Only relevant inside a key-value panel: hide it elsewhere so the toolbar
+    // isn't padded with a greyed-out select that looks like a broken field.
+    hideWhenDisabled: true,
     options: [
       { value: 'align', text: 'Aligned (:)' },
       { value: 'right', text: 'Label right-aligned' },
@@ -99,6 +102,7 @@ export function fieldListPlugin(editor) {
     width: 150,
     command: 'fieldListLabelWidth',
     enabled: () => !!activeList(editor),
+    hideWhenDisabled: true,
     options: [
       { value: 'auto', text: 'Automatic' },
       { value: '6em', text: 'Narrow (6em)' },

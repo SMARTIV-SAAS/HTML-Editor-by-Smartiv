@@ -13,6 +13,11 @@ const open = ref(false);
 
 const isActive = computed(() => (props.tick, props.item.active?.() ?? false));
 const isEnabled = computed(() => (props.tick, props.item.enabled?.() ?? true));
+// Context-only controls (e.g. the key-value panel's Colon / Label width selects)
+// opt into vanishing when they do not apply, instead of sitting greyed out and
+// looking like broken fields. They reappear the moment the caret enters a panel
+// that uses them.
+const hidden = computed(() => !!props.item.hideWhenDisabled && !isEnabled.value);
 const currentValue = computed(() => (props.tick, props.item.value?.() ?? ''));
 
 // A vector icon when the button name maps to one; the plugin's text glyph
@@ -201,7 +206,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onClickOutside));
   </div>
 
   <label
-    v-else-if="item.type === 'select'"
+    v-else-if="item.type === 'select' && !hidden"
     class="sv-select"
     :class="{ 'is-disabled': !isEnabled }"
     :title="item.label"
