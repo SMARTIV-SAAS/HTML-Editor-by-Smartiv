@@ -324,6 +324,34 @@ own fonts to the TV. `fontRemoteBase` does the same for operator-uploaded fonts.
 **So yes — the font travels CMS → TV inside the exported HTML.** Without a base,
 the editor falls back to system fonts and the export cannot embed them.
 
+### Verify the fonts are actually carried
+
+`npm run check-fonts` confirms every face reaches each place, exit non-zero on a
+gap so it drops into CI:
+
+```bash
+npm run check-fonts android                 # all 12 faces present in the APK assets + fonts.css
+npm run check-fonts html smartiv-screen.html # an exported screen embeds a @font-face for every family it uses
+npm run check-fonts cms https://cms.smartiv.tv/fonts/   # the CMS serves each bundled .ttf (HTTP 200)
+npm run check-fonts all https://cms.smartiv.tv/fonts/   # android + cms in one run
+```
+
+> **Variable fonts on old TVs.** Five bundled faces (Roboto, Montserrat, Lexend
+> Deca, Funnel Sans, Newsreader) are *variable* `.ttf`. They render in the editor
+> (desktop Chrome) but an older Android-TV WebView can fall back to a system
+> face — this is the usual cause of "some fonts don't come through on the TV".
+> `check-fonts android` flags them so you know which to re-test on a real unit;
+> swap in a static instance of the weight you need if a unit can't render them.
+
+### WYSIWYG scale — editor = preview = TV
+
+The editing surface is laid out at the **1920px TV design width and scaled down**
+to the column, exactly as the player's WebView does and as `TvPreview` does. So
+the proportions you edit are the proportions the panel shows — a heading that
+dominates the screen on the TV dominates it in the editor too, not just in a
+narrow box. No configuration needed; it is on whenever `tvSurface` is true
+(the default).
+
 ---
 
 ## Android TV output

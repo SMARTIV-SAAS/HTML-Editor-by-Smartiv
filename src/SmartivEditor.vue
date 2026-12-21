@@ -31,8 +31,35 @@ const emit = defineEmits([
 ]);
 
 const rootEl = ref(null);
+const stageBox = ref(null);
 const editor = shallowRef(null);
 const mode = ref('wysiwyg');
+
+// --- Scaled 1920 stage -----------------------------------------------------
+// The editing surface is laid out at the TV design width (1920px) and scaled
+// down to the box, exactly as the player's WebView does (useWideViewPort +
+// loadWithOverviewMode) and as TvPreview does. Because rem resolves against the
+// host :root, a 1920-wide surface at a 16px root renders byte-for-byte the TV
+// layout — so what the operator edits is what the panel shows, same scale.
+const STAGE_WIDTH = 1920;
+const stageScale = ref(1);
+const stageHeight = ref(0);      // scaled height, reserved so the box scrolls right
+const stageContentMinH = ref(0); // unscaled min-height so a short screen still fills the box
+let stageRO;
+
+function fitStage() {
+  if (!props.tvSurface || !stageBox.value || !rootEl.value) return;
+  const s = getComputedStyle(stageBox.value);
+  const inner = stageBox.value.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+  if (inner <= 0) return; // hidden (source/preview mode): leave the last fit alone
+  const scale = Math.min(1, inner / STAGE_WIDTH);
+  stageScale.value = scale;
+  // Keep the surface at least as tall as the box so there is no dead, un-clickable
+  // strip below a short screen.
+  const outerMin = parseFloat(s.minHeight) || 320;
+  stageContentMinH.value = scale > 0 ? outerMin / scale : 0;
+  stageHeight.value = rootEl.value.offsetHeight * scale; // offsetHeight ignores the transform
+}
 const sourceText = ref('');
 const safeArea = ref(true);
 const dialog = ref(null);
@@ -169,10 +196,19 @@ onMounted(() => {
   editor.value = instance;
   words.value = countWords(instance.getContent());
   emit('init', instance);
+
+  // Re-fit the stage on box-width changes and on content-height changes (typing).
+  if (props.tvSurface && stageBox.value) {
+    fitStage();
+    stageRO = new ResizeObserver(fitStage);
+    stageRO.observe(stageBox.value);
+    stageRO.observe(rootEl.value);
+  }
 });
 
 onBeforeUnmount(() => {
   clearTimeout(noticeTimer);
+  stageRO?.disconnect();
   editor.value?.destroy();
 });
 
@@ -197,6 +233,12 @@ watch(fontCatalog, (catalog) => {
 
 watch(() => props.readonly, (ro) => {
   editor.value?.root.setAttribute('contenteditable', String(!ro));
+});
+
+// Returning to the WYSIWYG stage from source/preview: the box width is only
+// readable once it is shown again, so re-fit on the next frame.
+watch(mode, (m) => {
+  if (m === 'wysiwyg') requestAnimationFrame(fitStage);
 });
 
 function applySource() {
@@ -234,17 +276,31 @@ defineExpose({
 
     <div class="sv-surface" :style="surfaceStyle">
       <!-- The contenteditable stays mounted in every mode: unmounting it would
-           throw away the undo stack and the caret. -->
+           throw away the undo stack and the caret. In TV mode it is laid out at
+           the 1920 design width and scaled to the box, so the editing surface
+           matches the player and the preview exactly. -->
       <div
         v-show="mode === 'wysiwyg'"
-        ref="rootEl"
-        class="sv-content"
-        :class="{ 'sv-content--tv': tvSurface }"
-        :data-placeholder="placeholder"
-        :data-empty="isEmpty"
-        role="textbox"
-        aria-multiline="true"
-      />
+        ref="stageBox"
+        class="sv-stage"
+        :class="{ 'sv-stage--plain': !tvSurface }"
+      >
+        <div
+          class="sv-stage__scaler"
+          :style="tvSurface ? { height: stageHeight + 'px' } : null"
+        >
+          <div
+            ref="rootEl"
+            class="sv-content"
+            :class="{ 'sv-content--tv': tvSurface, 'sv-content--stage': tvSurface }"
+            :style="tvSurface ? { transform: `scale(${stageScale})`, minHeight: stageContentMinH + 'px' } : null"
+            :data-placeholder="placeholder"
+            :data-empty="isEmpty"
+            role="textbox"
+            aria-multiline="true"
+          />
+        </div>
+      </div>
 
       <textarea
         v-if="mode === 'source'"

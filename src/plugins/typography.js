@@ -166,8 +166,27 @@ function currentStyle(editor, prop, options) {
   const el = editor.selection.element();
   if (!el) return '';
   const computed = getComputedStyle(el)[prop];
+
+  // Font family is a *list*: the computed value is the full resolved stack
+  // ("Roboto, system-ui, sans-serif") while an option value carries the family
+  // plus a single fallback ('"Roboto", sans-serif'). A whole-string compare
+  // never matches, so the Font picker showed its "Font" placeholder even when a
+  // face was clearly in use. Match on the primary family token alone — the same
+  // rule usedFonts() relies on — so the trigger label reflects the caret's font.
+  if (prop === 'fontFamily') {
+    const want = primaryFamily(computed);
+    if (!want) return '';
+    const match = options.find((o) => primaryFamily(o.value) === want);
+    return match?.value ?? '';
+  }
+
   const match = options.find((o) => sameStyleValue(o.value, computed, el));
   return match?.value ?? '';
+}
+
+/** First family of a font-family value, unquoted and lowercased, for matching. */
+function primaryFamily(value) {
+  return String(value ?? '').split(',')[0].trim().replace(/^["']|["']$/g, '').toLowerCase();
 }
 
 /**

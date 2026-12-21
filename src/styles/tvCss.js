@@ -164,8 +164,17 @@ export const TV_CSS = String.raw`
   vertical-align: top;
 }
 .sv-table th { font-weight: 700; background: var(--sv-rule-soft, rgba(0, 0, 0, .05)); }
+`;
 
-/* -------------------------------------------------------------- 720p panels */
+/**
+ * Responsive root font-size for the 720p panel class. Kept OUT of TV_CSS on
+ * purpose: TV_CSS is injected straight into the CMS host document, where a bare
+ * `:root { font-size }` rule would rescale the whole CMS UI (every rem the app
+ * uses) once the window drops below 1366px. The rule is only meaningful for a
+ * self-contained document that owns its own :root, so buildDocument appends it
+ * there; the Android player sets its root size explicitly instead.
+ */
+export const RESPONSIVE_ROOT_CSS = String.raw`
 @media (max-width: 1366px) {
   :root { font-size: 13px; }
 }

@@ -1,6 +1,6 @@
 {
   "name": "@smartiv.tv/html-editor",
-  "version": "1.1.5",
+  "version": "1.2.0",
   "description": "Custom HTML editor plugin for Vue 3, tuned for Android TV signage output",
   "license": "MIT",
   "author": "Smartiv (https://www.smartiv.tv)",
@@ -46,6 +46,7 @@
     "build": "vite build && node scripts/emit-tv-css.mjs && node scripts/copy-fonts.mjs",
     "build:android-assets": "npm run build && node scripts/sync-android-assets.mjs",
     "build:tvcss": "node scripts/emit-tv-css.mjs",
+    "check-fonts": "node scripts/check-fonts.mjs",
     "preview": "vite preview",
     "prepare": "npm run build",
     "prepublishOnly": "npm run build"

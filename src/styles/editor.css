@@ -298,13 +298,49 @@
 }
 
 /* ------------------------------------------------------------------- surface */
-.sv-surface { position: relative; display: flex; flex-direction: column; }
+.sv-surface { position: relative; display: flex; flex-direction: column; min-width: 0; }
 
 .sv-content {
   min-height: var(--sv-min-height, 320px);
   max-height: var(--sv-max-height, 60vh);
   overflow: auto;
   padding: 20px 24px;
+  outline: none;
+}
+
+/* --------------------------------------------------------- scaled 1920 stage */
+/* The box is the scroll container and takes the column's available width; the
+   surface inside is a fixed 1920px wide and scaled down with a transform,
+   mirroring the player and the TV preview 1:1.
+   The surface is position:absolute so its 1920px box never dictates the width
+   of the CMS column it sits in — otherwise flex/shrink-wrap ancestors blow out
+   to 1920 and the whole editor overflows the page. */
+.sv-stage {
+  min-width: 0;
+  min-height: var(--sv-min-height, 320px);
+  max-height: var(--sv-max-height, 60vh);
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--sv-bg, #ffffff);
+}
+/* Non-TV surface: wrappers get out of the way so .sv-content behaves as before. */
+.sv-stage--plain,
+.sv-stage--plain > .sv-stage__scaler { display: contents; }
+.sv-stage__scaler { position: relative; width: 100%; overflow: hidden; }
+
+.sv-content--stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: 1920px;
+  /* 5% overscan safe-area, matching buildDocument's default so the editing
+     surface, the preview and the player all frame content identically. */
+  padding: 5%;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+  transform-origin: top left;
   outline: none;
 }
 .sv-content:empty::before,
@@ -314,10 +350,14 @@
   pointer-events: none;
 }
 
-/* WYSIWYG surface mirrors the TV background so contrast is honest. */
+/* WYSIWYG surface mirrors the TV background so contrast is honest. The default
+   font-family must mirror the TV too: without it the editing surface inherits
+   the CMS chrome font (e.g. Poppins), so unstyled text previewed one face here
+   and a different one — Roboto — on the player. */
 .sv-content--tv {
   background: var(--sv-bg, #ffffff);
   color: var(--sv-color, #14181d);
+  font-family: var(--sv-font, Roboto, "Noto Sans", system-ui, sans-serif);
 }
 
 .sv-source {

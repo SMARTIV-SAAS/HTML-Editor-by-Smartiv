@@ -7,7 +7,7 @@
  *  - export to a standalone HTML document with the TV stylesheet inlined,
  *    so the WebView loads one file and pulls nothing off the network
  */
-import { TV_CSS } from '../styles/tvCss.js';
+import { TV_CSS, RESPONSIVE_ROOT_CSS } from '../styles/tvCss.js';
 import { bakeColons } from '../core/output.js';
 import { FONTS, fontFaceCss, embeddedFontFaceCss, usedFonts } from '../fonts.js';
 
@@ -162,6 +162,7 @@ export function buildDocument(bodyHtml, opts = {}) {
   font-size: ${rootFontSize};
 }
 ${faces ? faces + '\n' : ''}${TV_CSS}
+${RESPONSIVE_ROOT_CSS}
 </style>
 </head>
 <body class="sv-tv">
