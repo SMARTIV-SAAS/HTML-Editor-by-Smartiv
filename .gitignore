@@ -17,3 +17,6 @@ local.properties
 android/htmleditor/build/
 .gradle/
 build/
+
+# graphify knowledge-graph output (generated)
+graphify-out/

@@ -19,7 +19,11 @@ export class Editor {
     this.selection = {
       range: () => sel.getRange(root),
       set: (r) => sel.setRange(root, r),
-      element: () => sel.currentElement(root),
+      // Fall back to the last in-editor range so toolbar value() readers (font,
+      // size, colour labels) keep showing the caret's style when focus has moved
+      // to a toolbar control such as the editable Size input — otherwise every
+      // label blanks to its placeholder the moment the operator clicks the box.
+      element: () => sel.currentElement(root) ?? sel.elementOfRange(root, this._lastRange),
       closest: (fn) => sel.closestFromCaret(root, fn),
       blocks: (selector) => sel.blocksInSelection(root, selector),
       insert: (node) => sel.insertNode(root, node),
@@ -139,12 +143,15 @@ export class Editor {
       console.warn(`[smartiv-editor] unknown command "${name}"`);
       return false;
     }
+    // Read the live selection BEFORE focusing the root: a toolbar control (native
+    // <select>, or the editable Size input the operator types into) holds focus
+    // and the editor selection is gone, so calling root.focus() first would
+    // collapse a caret at the start and the command would paint an empty span
+    // there instead of the text. If nothing is selected inside the root right now,
+    // restore the last range that lived inside it.
+    const liveRange = sel.getRange(this.root);
     this.root.focus({ preventScroll: true });
-    // A native <select> or other toolbar control steals focus and drops the text
-    // selection before its change event fires, so by the time the command runs
-    // the selection is gone and it would apply to an empty caret. Restore the
-    // last range seen inside the root when the live selection has left it.
-    if (!sel.getRange(this.root) && this._lastRange) {
+    if (!liveRange && this._lastRange) {
       sel.setRange(this.root, this._lastRange);
     }
     const result = fn(value, this);
@@ -307,8 +314,12 @@ export class Editor {
     const onSelection = () => {
       // Remember the last selection that lived inside the editor, so a command
       // fired from a control that stole focus can restore it (see execCommand).
+      // Only snapshot while the editor actually holds focus: when a toolbar
+      // control (e.g. the Size input) takes focus it fires a selectionchange that
+      // would otherwise clobber the range the command still needs.
       const r = sel.getRange(root);
-      if (r) this._lastRange = r.cloneRange();
+      const focusInRoot = root === document.activeElement || root.contains(document.activeElement);
+      if (r && focusInRoot) this._lastRange = r.cloneRange();
       this.events.emit('selectionchange');
     };
     const onCompositionStart = () => { this._composing = true; };

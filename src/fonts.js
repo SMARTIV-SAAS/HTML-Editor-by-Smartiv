@@ -145,10 +145,12 @@ export function isCustomFont(font) {
  */
 export function fontOptions(fonts = FONTS, { grouped = false } = {}) {
   const toOpt = (f, group) => ({ value: fontStack(f), text: f.label, group });
-  if (!grouped) return fonts.map((f) => toOpt(f));
+  // Alphabetical by label so the operator scans the list like a word processor.
+  const byLabel = (a, b) => a.label.localeCompare(b.label);
+  if (!grouped) return [...fonts].sort(byLabel).map((f) => toOpt(f));
 
-  const custom = fonts.filter(isCustomFont);
-  const standard = fonts.filter((f) => !isCustomFont(f));
+  const custom = fonts.filter(isCustomFont).sort(byLabel);
+  const standard = fonts.filter((f) => !isCustomFont(f)).sort(byLabel);
   if (!custom.length) return standard.map((f) => toOpt(f));
   return [
     ...custom.map((f) => toOpt(f, 'Your fonts')),

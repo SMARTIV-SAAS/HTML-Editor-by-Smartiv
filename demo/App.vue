@@ -1,12 +1,12 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref } from 'vue';
 import '../src/styles/editor.css';
 
-// Two editors on two "pages", the way a CMS embeds them. Uploading a font on
-// the Fonts tab has to reach both without either being remounted.
-const tab = ref('screens');
+// One editor plus a shared Fonts tab, the way a CMS embeds it. A font uploaded on
+// the Fonts tab reaches the editor without it being remounted.
+const tab = ref('screen');
 
-const roomScreen = ref(`
+const screen = ref(`
 <div class="sv-panels" data-sv-block="panels" data-sv-columns="1">
   <div class="sv-panel">
     <h1 class="sv-panel__title">MEETING IN PROGRESS</h1>
@@ -21,31 +21,21 @@ const roomScreen = ref(`
 </div>
 `.trim());
 
-const welcomeScreen = ref(`
-<h1>WELCOME</h1>
-<dl class="sv-fields" data-sv-colon="align">
-  <dt>Guest</dt><dd>PT Nusantara Media</dd>
-  <dt>Room</dt><dd>Studio 3A</dd>
-</dl>
-`.trim());
-
 const tv = { title: 'Smartiv Room Display', rootFontSize: '16px' };
 
-const roomFonts = ref([]);
-const welcomeFonts = ref([]);
+const fontsUsed = ref([]);
 </script>
 
 <template>
   <h1 style="font-size:20px;margin:0 0 4px">Smartiv HTML Editor</h1>
   <p style="margin:0 0 14px;color:#5b6773;font-size:14px">
-    Two editors below share one font
-    catalogue: upload on the <strong>Fonts</strong> tab and both dropdowns pick it
-    up immediately.
+    One editor and a shared font catalogue: upload on the <strong>Fonts</strong>
+    tab and the dropdown picks it up immediately.
   </p>
 
   <nav style="display:flex;gap:8px;margin-bottom:16px">
     <button
-      v-for="t in ['screens', 'fonts']"
+      v-for="t in ['screen', 'fonts']"
       :key="t"
       :style="{
         padding: '7px 16px', borderRadius: '6px', cursor: 'pointer', font: 'inherit',
@@ -54,36 +44,20 @@ const welcomeFonts = ref([]);
         color: tab === t ? '#fff' : 'inherit'
       }"
       @click="tab = t"
-    >{{ t === 'screens' ? 'Screens' : 'Fonts' }}</button>
+    >{{ t === 'screen' ? 'Screen' : 'Fonts' }}</button>
   </nav>
 
-  <!-- Kept mounted: switching tabs must not reset either editor. -->
-  <div v-show="tab === 'screens'" style="display:grid;gap:24px">
-    <section>
-      <h2 style="font-size:14px;margin:0 0 8px;color:#5b6773">Room display</h2>
-      <SmartivEditor
-        v-model="roomScreen"
-        :options="{ tv, autoDownload: false, fontBundledBase: '/bundled-fonts/' }"
-        min-height="360px"
-        @update:fonts="roomFonts = $event"
-      />
-      <p style="margin:6px 0 0;font-size:12px;color:#5b6773">
-        Fonts used: <code>{{ roomFonts.length ? roomFonts.join(', ') : 'none' }}</code>
-      </p>
-    </section>
-
-    <section>
-      <h2 style="font-size:14px;margin:0 0 8px;color:#5b6773">Welcome screen</h2>
-      <SmartivEditor
-        v-model="welcomeScreen"
-        :options="{ tv, autoDownload: false, fontBundledBase: '/bundled-fonts/' }"
-        min-height="260px"
-        @update:fonts="welcomeFonts = $event"
-      />
-      <p style="margin:6px 0 0;font-size:12px;color:#5b6773">
-        Fonts used: <code>{{ welcomeFonts.length ? welcomeFonts.join(', ') : 'none' }}</code>
-      </p>
-    </section>
+  <!-- Kept mounted: switching tabs must not reset the editor. -->
+  <div v-show="tab === 'screen'">
+    <SmartivEditor
+      v-model="screen"
+      :options="{ tv, autoDownload: false, fontBundledBase: '/bundled-fonts/' }"
+      min-height="360px"
+      @update:fonts="fontsUsed = $event"
+    />
+    <p style="margin:6px 0 0;font-size:12px;color:#5b6773">
+      Fonts used: <code>{{ fontsUsed.length ? fontsUsed.join(', ') : 'none' }}</code>
+    </p>
   </div>
 
   <div v-show="tab === 'fonts'">

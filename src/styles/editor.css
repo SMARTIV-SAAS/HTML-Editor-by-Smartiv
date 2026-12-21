@@ -226,6 +226,66 @@
   font-weight: 600;
 }
 
+/* ---------------------------------------------- editable numeric combo (Size) */
+.sv-combo { position: relative; display: inline-flex; align-items: stretch; }
+.sv-combo__input {
+  box-sizing: border-box;
+  height: 32px;
+  width: 96px;
+  padding: 0 24px 0 10px;
+  border: 1px solid var(--sv-ui-border-strong, #cdd5e1);
+  border-radius: var(--sv-ui-radius-sm);
+  background: var(--sv-ui-bg);
+  color: var(--sv-ui-fg);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  outline: none;
+}
+.sv-combo__input:focus { border-color: var(--sv-ui-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--sv-ui-accent) 20%, transparent); }
+.sv-combo.is-disabled { opacity: .5; pointer-events: none; }
+.sv-combo__caret {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  bottom: 2px;
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--sv-ui-muted);
+  cursor: pointer;
+}
+.sv-combo__panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 100%;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--sv-ui-border);
+  border-radius: var(--sv-ui-radius);
+  background: var(--sv-ui-bg);
+  box-shadow: 0 12px 32px -8px rgba(20, 30, 48, .35);
+}
+.sv-combo__opt {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--sv-ui-radius-sm);
+  background: transparent;
+  color: var(--sv-ui-fg);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.sv-combo__opt:hover { background: var(--sv-ui-hover, color-mix(in srgb, var(--sv-ui-accent) 12%, transparent)); }
+.sv-combo__opt.is-current { background: color-mix(in srgb, var(--sv-ui-accent) 16%, transparent); font-weight: 600; }
+
 /* ---------------------------------------------------------------- color popup */
 .sv-color { position: relative; }
 .sv-btn--color { flex-direction: column; gap: 2px; padding-top: 3px; }
@@ -307,42 +367,6 @@
   padding: 20px 24px;
   outline: none;
 }
-
-/* --------------------------------------------------------- scaled 1920 stage */
-/* The box is the scroll container and takes the column's available width; the
-   surface inside is a fixed 1920px wide and scaled down with a transform,
-   mirroring the player and the TV preview 1:1.
-   The surface is position:absolute so its 1920px box never dictates the width
-   of the CMS column it sits in — otherwise flex/shrink-wrap ancestors blow out
-   to 1920 and the whole editor overflows the page. */
-.sv-stage {
-  min-width: 0;
-  min-height: var(--sv-min-height, 320px);
-  max-height: var(--sv-max-height, 60vh);
-  overflow-x: hidden;
-  overflow-y: auto;
-  background: var(--sv-bg, #ffffff);
-}
-/* Non-TV surface: wrappers get out of the way so .sv-content behaves as before. */
-.sv-stage--plain,
-.sv-stage--plain > .sv-stage__scaler { display: contents; }
-.sv-stage__scaler { position: relative; width: 100%; overflow: hidden; }
-
-.sv-content--stage {
-  position: absolute;
-  top: 0;
-  left: 0;
-  box-sizing: border-box;
-  width: 1920px;
-  /* 5% overscan safe-area, matching buildDocument's default so the editing
-     surface, the preview and the player all frame content identically. */
-  padding: 5%;
-  min-height: 0;
-  max-height: none;
-  overflow: visible;
-  transform-origin: top left;
-  outline: none;
-}
 .sv-content:empty::before,
 .sv-content[data-empty="true"]::before {
   content: attr(data-placeholder);
@@ -358,6 +382,12 @@
   background: var(--sv-bg, #ffffff);
   color: var(--sv-color, #14181d);
   font-family: var(--sv-font, Roboto, "Noto Sans", system-ui, sans-serif);
+  /* Mirror the .sv-tv base so default body text is 1.5rem here too. Without it
+     the surface inherited the host's 16px, so unstyled text previewed smaller
+     than the player renders and the Size box under-reported it (13 vs the TV's
+     ~20). Headings already paired with .sv-tv; only the base was missing. */
+  font-size: 1.5rem;
+  line-height: 1.35;
 }
 
 .sv-source {
@@ -479,6 +509,16 @@
   font-size: 11px;
   letter-spacing: .06em;
   color: var(--sv-ui-muted);
+}
+.sv-status__spacer { display: inline-flex; align-items: center; gap: 10px; }
+.sv-status__ver {
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sv-ui-accent) 12%, transparent);
+  color: var(--sv-ui-accent);
+  font-weight: 600;
 }
 
 /* ---------------------------------------------------------------- font manager */

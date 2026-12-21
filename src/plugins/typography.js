@@ -13,26 +13,19 @@
  */
 import { FONTS, fontOptions } from '../fonts.js';
 
+// The player renders Smartiv content with :root font-size = 13px (measured on the
+// units), so the real pixel size on the TV panel is rem × 13 — not rem × 16. The
+// toolbar speaks that TV pixel number: the operator types/reads the size they get
+// on the panel, and it is stored as rem so existing content and the player are
+// untouched. (rem = TV_px / 13; TV_px = rem × 13.)
+const TV_ROOT_PX = 13;
+
 export function typographyPlugin(editor) {
-  // A plain numeric list like a word processor. Values stay in rem so the whole
-  // document still scales between the 1080p and 720p panels by the root font-size
-  // alone; the label is the pixel size at the 16px root, which is the number the
-  // operator recognises. (px = rem × 16.)
+  // Plain TV-pixel numbers like a word processor, and free-typed sizes are allowed
+  // (editable:true). Body text default is 1.5rem ≈ 20, h1 is 4rem = 52.
   const sizes = editor.options.fontSizes ?? [
-    { value: '0.75rem', text: '12' },
-    { value: '0.875rem', text: '14' },
-    { value: '1rem', text: '16' },
-    { value: '1.125rem', text: '18' },
-    { value: '1.25rem', text: '20' },
-    { value: '1.5rem', text: '24' },
-    { value: '1.75rem', text: '28' },
-    { value: '2rem', text: '32' },
-    { value: '2.25rem', text: '36' },
-    { value: '2.75rem', text: '44' },
-    { value: '3.5rem', text: '56' },
-    { value: '4.5rem', text: '72' },
-    { value: '6rem', text: '96' }
-  ];
+    10, 12, 14, 16, 18, 20, 24, 28, 32, 40, 52, 64
+  ].map((px) => ({ value: String(px), text: String(px) }));
 
   // `fontCatalog` is the merged list the host supplies — bundled fonts plus
   // whatever GET /api/fonts returned. A family offered here but missing on the
@@ -46,14 +39,14 @@ export function typographyPlugin(editor) {
     ? () => editor.options.fontFamilies
     : () => fontOptions(editor.fontCatalog, { grouped: true });
 
-  editor.addCommand('fontSize', (value) => applyInlineStyle(editor, 'fontSize', value));
+  editor.addCommand('fontSize', (value) => applyInlineStyle(editor, 'fontSize', tvPxToRem(value)));
   editor.addCommand('fontFamily', (value) => applyInlineStyle(editor, 'fontFamily', value));
   editor.addCommand('foreColor', (value) => applyInlineStyle(editor, 'color', value));
   editor.addCommand('backColor', (value) => applyInlineStyle(editor, 'backgroundColor', value));
 
   editor.ui.addSelect('fontSize', {
-    label: 'Size', width: 140, options: sizes, command: 'fontSize',
-    value: () => currentStyle(editor, 'fontSize', sizes)
+    label: 'Size (TV px)', width: 96, editable: true, options: sizes, command: 'fontSize',
+    value: () => currentSizePx(editor)
   });
   editor.ui.addSelect('fontFamily', {
     label: 'Font', width: 168, options: fonts, command: 'fontFamily',
@@ -160,6 +153,29 @@ function unwrapIfBare(el) {
   if (!parent) return;
   while (el.firstChild) parent.insertBefore(el.firstChild, el);
   parent.removeChild(el);
+}
+
+/** A TV-pixel number the operator typed/picked → the rem string stored inline. */
+function tvPxToRem(value) {
+  if (value === '' || value == null) return '';
+  const px = parseFloat(value);
+  if (!isFinite(px) || px <= 0) return '';
+  return `${+(px / TV_ROOT_PX).toFixed(4)}rem`;
+}
+
+/**
+ * Current size at the caret as a TV-pixel number. getComputedStyle reports px
+ * against the editor's own root (16px here), so convert back to rem and re-express
+ * in TV pixels (× 13) — the number the operator reads on the panel. Block defaults
+ * resolve too, so a caret in an h1 shows 52, matching the TV.
+ */
+function currentSizePx(editor) {
+  const el = editor.selection.element();
+  if (!el) return '';
+  const px = parseFloat(getComputedStyle(el).fontSize);
+  if (!isFinite(px)) return '';
+  const rootPx = parseFloat(getComputedStyle(el.ownerDocument.documentElement).fontSize) || 16;
+  return String(Math.round((px / rootPx) * TV_ROOT_PX));
 }
 
 function currentStyle(editor, prop, options) {

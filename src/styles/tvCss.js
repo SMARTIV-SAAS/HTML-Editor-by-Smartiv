@@ -130,13 +130,14 @@ export const TV_CSS = String.raw`
 .sv-panels[data-sv-columns="1"] { --sv-panel-columns: 1; }
 .sv-panels[data-sv-columns="3"] { --sv-panel-columns: 3; }
 
-/* Single panel: fill the width so text-align (centre/right) is relative to the
-   whole panel, not a narrow measure box. A reading-measure can still be opted
-   into per screen by setting --sv-panel-measure to a length. */
+/* Single panel keeps a 34em reading measure by default — existing TV content was
+   authored against it, and dropping it shifts centre/right text on every stored
+   single-panel screen. A host that wants full-width alignment opts in per screen
+   with --sv-panel-measure: none. */
 .sv-panels[data-sv-columns="1"] > .sv-panel {
   border-right: 0;
   padding-right: 0;
-  max-width: var(--sv-panel-measure, none);
+  max-width: var(--sv-panel-measure, 34em);
 }
 
 .sv-panel {

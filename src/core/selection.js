@@ -82,13 +82,17 @@ export function blocksInSelection(root, selector) {
   return [];
 }
 
-/** Nearest ancestor element of the caret, bounded by root. */
-export function currentElement(root) {
-  const range = getRange(root);
+/** Nearest ancestor element of a range's start, bounded by root. */
+export function elementOfRange(root, range) {
   if (!range) return null;
   let node = range.startContainer;
   if (node.nodeType === Node.TEXT_NODE) node = node.parentNode;
-  return root.contains(node) ? node : null;
+  return node && root.contains(node) ? node : null;
+}
+
+/** Nearest ancestor element of the caret, bounded by root. */
+export function currentElement(root) {
+  return elementOfRange(root, getRange(root));
 }
 
 /** Walk up from the caret until `predicate` matches or we leave the root. */

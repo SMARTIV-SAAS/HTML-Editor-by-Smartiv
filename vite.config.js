@@ -1,7 +1,11 @@
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { fileURLToPath, URL } from 'node:url';
-import { createReadStream } from 'node:fs';
+import { createReadStream, readFileSync } from 'node:fs';
+
+// Baked into the bundle so the editor can show which version is running — the
+// operator reads it off the status bar to confirm what the CMS actually loaded.
+const pkg = JSON.parse(readFileSync(fileURLToPath(new URL('./package.json', import.meta.url)), 'utf8'));
 
 // Dev-only: serve the bundled .ttf files (which live under the Android module)
 // at /bundled-fonts/ so the demo can inject @font-face and preview real faces in
@@ -25,6 +29,9 @@ function serveBundledFonts() {
 
 export default defineConfig(({ mode }) => ({
   plugins: [vue(), serveBundledFonts()],
+  define: {
+    __SMARTIV_EDITOR_VERSION__: JSON.stringify(pkg.version)
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))

@@ -55,6 +55,13 @@ function choose(value) {
   run(value);
 }
 
+/** Editable combo (Size): apply what the operator typed, blank clears the size. */
+function commit(value) {
+  open.value = false;
+  const v = String(value ?? '').trim();
+  run(v === '' ? '' : v);
+}
+
 const swatches = computed(() => props.item.swatches ?? [
   '#ffffff', '#e6edf3', '#9aa7b4', '#5b6773', '#1c2430', '#000000', '#ffd166', '#f4a261',
   '#e63946', '#d62828', '#f77f00', '#fcbf49', '#2a9d8f', '#43aa8b', '#0b63c5', '#1fbfd4'
@@ -80,7 +87,7 @@ function clear() {
 }
 
 function onClickOutside(e) {
-  if (!e.target.closest?.('.sv-color, .sv-fontpick')) open.value = false;
+  if (!e.target.closest?.('.sv-color, .sv-fontpick, .sv-combo')) open.value = false;
 }
 document.addEventListener('click', onClickOutside);
 onBeforeUnmount(() => document.removeEventListener('click', onClickOutside));
@@ -143,6 +150,53 @@ onBeforeUnmount(() => document.removeEventListener('click', onClickOutside));
           @click="choose(opt.value)"
         >{{ opt.text }}</button>
       </template>
+    </div>
+  </div>
+
+  <div
+    v-else-if="item.type === 'select' && item.editable"
+    class="sv-combo"
+    :class="{ 'is-disabled': !isEnabled, 'is-open': open }"
+  >
+    <input
+      class="sv-combo__input"
+      type="text"
+      inputmode="numeric"
+      :style="{ width: item.width ? item.width + 'px' : null }"
+      :value="currentValue"
+      :title="item.label"
+      :aria-label="item.label"
+      :disabled="!isEnabled"
+      @keydown.enter.prevent="commit($event.target.value); $event.target.blur()"
+      @blur="commit($event.target.value)"
+      @focus="open = true"
+    >
+    <button
+      type="button"
+      class="sv-combo__caret"
+      :aria-label="item.label"
+      :aria-expanded="open"
+      :disabled="!isEnabled"
+      @mousedown.prevent
+      @click.stop="open = !open"
+    >
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+        <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+    <div v-if="open" class="sv-combo__panel" role="listbox">
+      <button
+        v-for="opt in options"
+        :key="opt.value"
+        type="button"
+        role="option"
+        class="sv-combo__opt"
+        :class="{ 'is-current': opt.value === currentValue }"
+        :aria-selected="opt.value === currentValue"
+        @mousedown.prevent
+        @click="choose(opt.value)"
+      >{{ opt.text }}</button>
     </div>
   </div>
 
