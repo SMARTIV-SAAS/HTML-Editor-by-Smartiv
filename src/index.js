@@ -25,6 +25,8 @@ export { listsPlugin } from './plugins/lists.js';
 export { typographyPlugin } from './plugins/typography.js';
 export { fieldListPlugin } from './plugins/fieldList.js';
 export { linkPlugin } from './plugins/link.js';
+export { imagePlugin } from './plugins/image.js';
+export { imageResizePlugin } from './plugins/imageResize.js';
 export { tablePlugin } from './plugins/table.js';
 export { sourceViewPlugin } from './plugins/sourceView.js';
 export { tvPlugin } from './plugins/tv.js';

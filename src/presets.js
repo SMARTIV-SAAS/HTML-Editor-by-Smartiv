@@ -6,6 +6,8 @@ import { listsPlugin } from './plugins/lists.js';
 import { typographyPlugin } from './plugins/typography.js';
 import { fieldListPlugin } from './plugins/fieldList.js';
 import { linkPlugin } from './plugins/link.js';
+import { imagePlugin } from './plugins/image.js';
+import { imageResizePlugin } from './plugins/imageResize.js';
 import { tablePlugin } from './plugins/table.js';
 import { sourceViewPlugin } from './plugins/sourceView.js';
 import { tvPlugin } from './plugins/tv.js';
@@ -23,6 +25,8 @@ export const defaultPlugins = [
   spacingPlugin,
   fieldListPlugin,
   linkPlugin,
+  imagePlugin,
+  imageResizePlugin,
   tablePlugin,
   sourceViewPlugin,
   tvPlugin
@@ -36,7 +40,7 @@ export const defaultToolbar = [
   ['align', 'lineSpacing'],
   ['bulletList', 'numberList', 'outdent', 'indent'],
   ['fieldList', 'panels', 'panelColumns', 'table', 'tableAddRow', 'tableAddColumn', 'tableDeleteRow', 'tableDeleteColumn'],
-  ['link', 'unlink', 'hr'],
+  ['link', 'unlink', 'image', 'hr'],
   // Context-only selects live at the very end: they stay hidden until the caret
   // enters a field list, so appearing/disappearing changes only the trailing
   // edge and never reflows the controls ahead of them.

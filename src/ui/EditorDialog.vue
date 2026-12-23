@@ -48,6 +48,9 @@ function submit() {
           type="text"
           v-model="values[field.name]"
           :required="field.required"
+          :pattern="field.pattern"
+          :title="field.title"
+          :placeholder="field.placeholder"
         />
       </label>
 

@@ -33,6 +33,7 @@ const ICONS = {
   outdent: '<path d="M4 6h16"/><path d="M11 12h9"/><path d="M4 18h16"/><path d="M7 9l-3 3 3 3"/>',
   indent: '<path d="M4 6h16"/><path d="M11 12h9"/><path d="M4 18h16"/><path d="M4 9l3 3-3 3"/>',
 
+  image: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M4 17l5-5 4 4 3-3 4 4"/>',
   link: '<path d="M9.5 14.5l5-5"/><path d="M11 7l1-1a4 4 0 0 1 6 6l-2 2"/><path d="M13 17l-1 1a4 4 0 0 1-6-6l2-2"/>',
   unlink: '<path d="M9 7l-2 2a4 4 0 0 0 6 6"/><path d="M15 17l2-2a4 4 0 0 0-6-6"/><path d="M4 4l16 16"/>',
   hr: '<path d="M4 12h16"/><path d="M6 8h4" opacity=".4"/><path d="M14 16h4" opacity=".4"/>',

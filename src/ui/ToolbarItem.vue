@@ -119,7 +119,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onClickOutside));
     <button
       type="button"
       class="sv-fontpick__btn"
-      :style="{ width: item.width ? item.width + 'px' : null, fontFamily: currentValue || null }"
+      :style="{ width: item.width ? item.width + 'px' : null }"
       :title="item.label"
       :aria-label="item.label"
       :aria-expanded="open"

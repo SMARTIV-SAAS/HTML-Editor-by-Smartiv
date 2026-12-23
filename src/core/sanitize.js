@@ -20,12 +20,16 @@ const ALLOWED_TAGS = new Set([
   'ul', 'ol', 'li', 'blockquote', 'hr',
   'a',
   'table', 'thead', 'tbody', 'tr', 'th', 'td', 'caption',
-  'dl', 'dt', 'dd'
+  'dl', 'dt', 'dd',
+  // Images are allowed but only as external URLs (see SAFE_URL): the src is a
+  // link, never inlined bytes, so the stored HTML stays tiny. A transparent
+  // .webp signature is just <img src="https://…/ttd.webp">.
+  'img'
 ]);
 
 /** Dropped whole, not unwrapped: keeping their children would keep the media. */
 const DROP_ENTIRELY = new Set([
-  'img', 'picture', 'source', 'svg', 'canvas', 'video', 'audio', 'figure', 'figcaption'
+  'picture', 'source', 'svg', 'canvas', 'video', 'audio', 'figure', 'figcaption'
 ]);
 
 // Any `data-sv-*` attribute is editor-owned metadata and passes through.
@@ -34,6 +38,7 @@ const SV_DATA_ATTR = /^data-sv-[a-z0-9-]+$/;
 const ALLOWED_ATTRS = {
   '*': ['class', 'style', 'dir', 'title'],
   a: ['href', 'target', 'rel'],
+  img: ['src', 'alt', 'width', 'height'],
   td: ['colspan', 'rowspan'],
   th: ['colspan', 'rowspan', 'scope']
 };
@@ -42,12 +47,19 @@ const ALLOWED_ATTRS = {
 const ALLOWED_STYLE_PROPS = new Set([
   'color', 'background-color', 'font-size', 'font-family', 'font-weight',
   'font-style', 'text-align', 'text-decoration', 'line-height',
-  'letter-spacing', 'text-transform', 'width', 'height', 'margin',
+  'letter-spacing', 'text-transform', 'width', 'max-width', 'height', 'margin',
   'margin-top', 'margin-bottom', 'padding', 'opacity', 'text-shadow'
 ]);
 
-// No data: URLs — with images gone there is nothing legitimate to inline.
+// http/https/root-relative/#/mailto only. `data:` stays blocked on purpose:
+// an inline base64 image would bloat the stored HTML (the DB stays small when a
+// src is just a URL) and data: is a classic injection vector.
 const SAFE_URL = /^(https?:|\/|#|mailto:)/i;
+
+// Images are .webp only (signage requirement). Enforced here too, so a paste,
+// a template copy or a source-view edit cannot slip a non-webp image past the
+// insert dialog's own check. An optional ?query / #hash is allowed.
+const WEBP_IMG = /^https?:\/\/.+\.webp(?:[?#].*)?$/i;
 
 function sanitizeStyle(value) {
   return value
@@ -101,6 +113,11 @@ function scrubElement(el) {
 
   if (tag === 'a' && el.getAttribute('target') === '_blank') {
     el.setAttribute('rel', 'noopener noreferrer');
+  }
+
+  // Drop any image that is not a .webp URL — nothing else is allowed in.
+  if (tag === 'img' && !WEBP_IMG.test((el.getAttribute('src') ?? '').trim())) {
+    el.remove();
   }
 }
 
